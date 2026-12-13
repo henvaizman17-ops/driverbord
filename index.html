@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Driverbord</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0F;--card:#13131C;--line:#24243a;--cyan:#00E5FF;--purple:#8B5CF6;--text:#F2F4FF;--muted:#8D90AC}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(100px);opacity:.07;pointer-events:none;z-index:-1}
+body::before{background:var(--cyan);top:-120px;right:-100px}
+body::after{background:var(--purple);bottom:-80px;left:-120px}
+.wrap{max-width:520px;margin:auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header svg{width:62px;height:46px;filter:drop-shadow(0 0 3px #00e5ff55)}
+h1{font-size:25px;font-weight:800;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:right}
+header p{color:var(--muted);font-size:13px}
+.panel,.card{background:linear-gradient(160deg,#171724,#101018);border:1px solid var(--line);border-radius:22px}
+.panel{padding:12px;box-shadow:none}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+input,select{width:100%;background:#0c0c14;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;font:inherit;font-size:16px;color-scheme:dark;min-height:48px}
+input:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 5px #00e5ff33}
+.panel .row+input{margin-top:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:14px 14px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+#list{padding-bottom:100px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:8px 14px;font:inherit;white-space:nowrap;flex:none}
+.chip.on{color:#05050a;background:linear-gradient(90deg,var(--cyan),var(--purple));border-color:transparent;font-weight:700;box-shadow:0 0 6px #00e5ff30}
+.tabs{display:flex;background:var(--card);border-radius:16px;padding:4px;margin-bottom:12px}
+.tab{flex:1;background:none;border:0;color:var(--muted);font:inherit;padding:10px;border-radius:12px}
+.tab.on{background:#222236;color:var(--cyan);font-weight:700}
+.card{padding:15px;margin-bottom:12px;box-shadow:0 0 8px #00e5ff0d;cursor:pointer;animation:in .3s both}
+.card.p{box-shadow:0 0 8px #8b5cf614}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tag{font-size:12px;border-radius:99px;padding:4px 10px;border:1px solid var(--cyan);color:var(--cyan)}
+.p .tag,.tag.p{border-color:var(--purple);color:#b79bff}
+.price{font-size:23px;font-weight:800;color:var(--cyan);text-shadow:0 0 4px #00e5ff33;white-space:nowrap;unicode-bidi:isolate}
+.route{font-size:19px;font-weight:700;margin:10px 0 4px;line-height:1.4;overflow-wrap:anywhere}
+.route i{color:var(--purple);font-style:normal;margin:0 6px}
+.meta{color:var(--muted);font-size:14px}
+.driver{display:flex;align-items:center;gap:10px;margin-top:12px}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#05050a;font-weight:800;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{flex:1;min-width:0;font-size:14px}.who small{display:block;color:#ffd166}
+.btn{border:0;border-radius:14px;padding:11px 18px;font:inherit;font-weight:700;background:var(--cyan);color:#05050a;box-shadow:0 0 6px #00e5ff33;cursor:pointer}
+.p .btn,.btn.p{background:var(--purple);color:#fff;box-shadow:0 0 6px #8b5cf640}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.full{width:100%;margin-top:10px}
+.btn:disabled{opacity:.4;box-shadow:none}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+h3{margin:8px 2px 10px;font-size:16px}
+.fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;margin:0;width:62px;height:62px;border-radius:50%;border:0;font-size:36px;color:#05050a;background:linear-gradient(135deg,var(--cyan),var(--purple));box-shadow:0 2px 10px #00e5ff44;z-index:5}
+.sheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:10}
+.sheet.open{display:flex}
+.sheet>div{width:100%;max-width:520px;margin:auto auto 0;max-height:92vh;overflow-y:auto;background:#11111a;border-radius:28px 28px 0 0;border-top:1px solid var(--cyan);box-shadow:0 -4px 14px #00e5ff14;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.x{float:left;background:none;border:0;color:var(--muted);font-size:28px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0}dt{color:var(--muted)}dd{overflow-wrap:anywhere}
+#toast{position:fixed;top:14px;left:16px;right:16px;max-width:420px;margin:auto;background:#1c1c2c;border:1px solid var(--cyan);border-radius:14px;padding:12px;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 80 56" aria-label="לוגו Driverbord">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#00E5FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+      <path d="M6 38 Q8 29 20 27 L30 16 Q34 12 42 12 L52 13 Q60 16 66 27 Q76 29 76 37 L72 41 L10 41 Z" fill="#141422" stroke="url(#g)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M27 27 L34 18 Q36 16 42 16 L46 16 L46 27 Z M50 16 Q57 18 61 27 L50 27 Z" fill="url(#g)" opacity=".85"/>
+      <circle cx="23" cy="41" r="7" fill="#0A0A0F" stroke="#00E5FF" stroke-width="3"/>
+      <circle cx="59" cy="41" r="7" fill="#0A0A0F" stroke="#8B5CF6" stroke-width="3"/>
+      <path d="M7 34h9" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/><path d="M68 33h7" stroke="#ff4d8d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M14 52h52" stroke="url(#g)" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    </svg>
+    <div><h1>Driverbord</h1><p>נוסעים יחד, חוסכים יחד</p></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="board">לוח נסיעות</button>
+    <button class="tab" data-tab="mine">הנסיעות שלי</button>
+  </nav>
+
+  <section id="search">
+    <div class="panel">
+      <div class="row">
+        <input id="qFrom" list="cities" placeholder="מאיפה?" aria-label="מאיפה">
+        <input id="qTo" list="cities" placeholder="לאן?" aria-label="לאן">
+      </div>
+      <input id="qDate" type="date" aria-label="מתי">
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">הכל</button>
+      <button class="chip" data-f="driver">נהגים</button>
+      <button class="chip" data-f="passenger">נוסעים</button>
+      <button class="chip" data-f="today">היום</button>
+      <button class="chip" data-f="tomorrow">מחר</button>
+    </div>
+  </section>
+  <main id="list"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="פרסם נסיעה חדשה">+</button>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div id="toast" role="status"></div>
+<datalist id="cities"><option>פתח תקווה</option><option>תל אביב</option><option>ירושלים</option><option>חיפה</option><option>באר שבע</option><option>נתניה</option><option>אשדוד</option><option>רמת גן</option></datalist>
+
+<script>
+(() => {
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTg = !!(tg && tg.initData);
+const me = (inTg && tg.initDataUnsafe.user) || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ver = v => inTg && tg.isVersionAtLeast(v);
+const haptic = t => { if (ver('6.1')) tg.HapticFeedback.notificationOccurred(t); };
+
+/* ---------- Supabase: למלא את שני הערכים ---------- */
+const SUPABASE_URL = 'PASTE_PROJECT_URL';          // https://xxxx.supabase.co
+const SUPABASE_KEY = 'PASTE_PUBLISHABLE_KEY';      // sb_publishable_... (לא ה-secret!)
+const configured = SUPABASE_URL.startsWith('https://');
+const COLS = 'id,name,username,photo_url,type,from_city,to_city,ride_date,ride_time,price,seats,seats_left,note';
+
+let rides = [], own = [], joined = [];
+let status = 'loading', busy = false;
+
+async function request(url, options = {}) {
+  const res = await fetch(SUPABASE_URL + url, {...options, headers: {apikey: SUPABASE_KEY, ...options.headers}});
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || 'שגיאת שרת, נסו שוב');
+  return body;
+}
+const api = (action, data = {}) => request('/functions/v1/driverbord', {
+  method: 'POST', headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({action, initData: tg.initData, ...data})
+});
+
+async function refresh() {
+  if (!configured) { status = 'setup'; return render(); }
+  try {
+    const rows = await request(`/rest/v1/rides?select=${COLS}&ride_date=gte.${day(0)}&order=ride_date,ride_time&limit=500`);
+    rides = rows.map(r => ({...r, from: r.from_city, to: r.to_city, date: r.ride_date, time: r.ride_time, photo: r.photo_url, user: r.username}));
+    status = 'ok';
+  } catch { status = rides.length ? 'ok' : 'error'; }
+  render();
+  if (!inTg) return;
+  try { ({own, joined} = await api('mine')); render(); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- dates ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day = n => { const d = new Date(); d.setDate(d.getDate()+n); return iso(d); };
+const nice = s => s === day(0) ? 'היום' : s === day(1) ? 'מחר' :
+  new Date(s+'T12:00').toLocaleDateString('he-IL', {weekday:'short', day:'numeric', month:'numeric'});
+
+const isFuture = r => new Date(`${r.date}T${r.time}`) > new Date();
+const isMine = r => own.includes(r.id);
+let tab = 'board', filter = 'all', openRide = null, formOpen = false;
+
+/* ---------- rendering ---------- */
+const avatar = r => `<div class="av">${r.photo && /^https:\/\//.test(r.photo) ? `<img src="${esc(r.photo)}" alt="">` : esc(r.name.charAt(0))}</div>`;
+const typeName = r => r.type === 'driver' ? 'נהג' : 'נוסע מחפש טרמפ';
+const seatText = r => r.type === 'driver' ? (r.seats_left > 0 ? `${r.seats_left} מקומות פנויים` : 'מלא') : `${r.seats} נוסעים${r.seats_left ? '' : ' · נמצא נהג'}`;
+const price = r => `<div class="price" dir="ltr">${Number(r.price)} ₪</div>`;
+const actionText = r => isMine(r) ? 'פרטים' : joined.includes(r.id) ? 'הצטרפת ✓' : r.type === 'driver' ? 'הצטרף' : 'אני אסיע';
+
+const card = r => `
+<article class="card ${r.type === 'passenger' ? 'p' : ''}" data-id="${esc(r.id)}" tabindex="0">
+  <div class="top"><div><span class="tag">${typeName(r)}</span></div>${price(r)}</div>
+  <div class="route">${esc(r.from)}<i>←</i>${esc(r.to)}</div>
+  <div class="meta">🕒 ${nice(r.date)} · ${r.time} &nbsp; 💺 ${seatText(r)}</div>
+  <div class="driver">${avatar(r)}<div class="who">${esc(r.name)}</div>
+  <button class="btn" data-act="${isMine(r) || joined.includes(r.id) ? 'open' : 'join'}" ${!isMine(r) && !joined.includes(r.id) && r.seats_left < 1 ? 'disabled' : ''}>${actionText(r)}</button></div>
+</article>`;
+
+const empty = text => `<div class="empty">${text}</div>`;
+function render() {
+  $('#search').hidden = tab !== 'board';
+  if (status !== 'ok') {
+    $('#list').innerHTML = empty(status === 'loading' ? 'טוען נסיעות…' :
+      status === 'setup' ? '⚙️ צריך להגדיר את Supabase בקובץ' : '⚠️ אין חיבור לשרת. ננסה שוב בעוד רגע.');
+    return;
+  }
+  if (tab === 'mine') {
+    if (!inTg) return void ($('#list').innerHTML = empty('פתחו את האפליקציה דרך הבוט בטלגרם'));
+    const pub = rides.filter(isMine), join = rides.filter(r => joined.includes(r.id));
+    $('#list').innerHTML =
+      `<h3>נסיעות שפרסמתי</h3>${pub.map(card).join('') || empty('עוד לא פרסמת. לחץ על + כדי להתחיל 🚗')}
+       <h3>נסיעות שהצטרפתי אליהן</h3>${join.map(card).join('') || empty('עוד לא הצטרפת לנסיעה')}`;
+    return;
+  }
+  const f = $('#qFrom').value.trim(), t = $('#qTo').value.trim(), d = $('#qDate').value;
+  const future = rides.filter(isFuture);
+  const res = future.filter(r => r.from.includes(f) && r.to.includes(t) && (!d || r.date === d) &&
+    (filter === 'all' || (filter === 'today' ? r.date === day(0) : filter === 'tomorrow' ? r.date === day(1) : r.type === filter)));
+  $('#list').innerHTML = res.map(card).join('') ||
+    empty(future.length ? '🔍 לא נמצאו נסיעות. נסה חיפוש אחר.' : '🚗 אין עדיין נסיעות. היו הראשונים לפרסם!');
+}
+
+/* ---------- sheets + Telegram buttons ---------- */
+let mainHandler = null;
+function mainButton(text, fn) {
+  if (!inTg) return;
+  if (mainHandler) tg.MainButton.offClick(mainHandler);
+  mainHandler = fn;
+  if (!fn) return tg.MainButton.hide();
+  tg.MainButton.setParams({text, color: '#00E5FF', text_color: '#05050a', is_visible: true, is_active: true});
+  tg.MainButton.onClick(fn);
+}
+function showSheet(html) {
+  $('#sheetBody').innerHTML = `<button class="x" data-act="close" aria-label="סגור">×</button>${html}`;
+  $('#sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  $('#fab').hidden = true;
+  if (ver('6.1')) tg.BackButton.show();
+}
+function closeSheet() {
+  openRide = null; formOpen = false;
+  $('#sheet').classList.remove('open');
+  document.body.style.overflow = '';
+  if (ver('6.1')) tg.BackButton.hide();
+  idleButtons();
+}
+function idleButtons() {
+  $('#fab').hidden = false;
+  mainButton('➕ פרסם נסיעה חדשה', openForm);
+}
+
+function openDetails(id) {
+  const r = rides.find(x => x.id === id);
+  if (!r) return closeSheet();
+  openRide = r; formOpen = false;
+  const j = joined.includes(r.id);
+  showSheet(`
+    <span class="tag ${r.type === 'passenger' ? 'p' : ''}">${typeName(r)}</span>
+    <div class="route">${esc(r.from)}<i>←</i>${esc(r.to)}</div>
+    <div class="driver">${avatar(r)}<div class="who">${esc(r.name)}</div>${price(r)}</div>
+    <dl><dt>תאריך</dt><dd>${nice(r.date)}</dd><dt>שעה</dt><dd>${r.time}</dd>
+    <dt>${r.type === 'driver' ? 'מקומות' : 'נוסעים'}</dt><dd>${seatText(r)}</dd>
+    <dt>הערות</dt><dd>${esc(r.note) || '—'}</dd></dl>
+    ${isMine(r)
+      ? '<button class="btn ghost full" data-act="delete">🗑 מחק נסיעה</button>'
+      : `${r.user ? '<button class="btn full" data-act="contact">✈️ צור קשר בטלגרם</button>'
+           : '<p class="meta">אין למפרסם שם משתמש. אחרי ההצטרפות הוא יקבל את הפרטים שלך מהבוט.</p>'}
+         <button class="btn ${r.user ? 'ghost ' : ''}full" data-act="toggle" ${!j && r.seats_left < 1 ? 'disabled' : ''}>${j ? 'בטל הצטרפות' : r.type === 'driver' ? 'הצטרף לנסיעה' : 'אני אסיע'}</button>`}`);
+  $('#fab').hidden = true;
+  if (isMine(r) || !r.user) mainButton(null, null); else mainButton('צור קשר בטלגרם', contact);
+}
+
+function contact() {
+  const r = openRide;
+  if (!r || !/^\w{3,32}$/.test(r.user || '')) return;
+  const url = 'https://t.me/' + r.user;
+  if (inTg) tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener');
+}
+
+const needTelegram = () => {
+  if (!configured) toast('צריך להגדיר את Supabase בקובץ');
+  else if (!inTg) toast('פתחו את האפליקציה דרך הבוט בטלגרם');
+  else return false;
+  return true;
+};
+// מבקש מטלגרם רשות שהבוט ישלח הודעות למשתמש
+const askWriteAccess = () => new Promise(done =>
+  me.allows_write_to_pm || !ver('6.9') ? done() : tg.requestWriteAccess(() => done()));
+
+function openForm() {
+  if (needTelegram()) return;
+  formOpen = true; openRide = null;
+  showSheet(`
+    <h2>פרסם נסיעה חדשה</h2>
+    <p class="meta">מפרסם בתור: ${esc([me.first_name, me.last_name].filter(Boolean).join(' '))}</p>
+    <form id="form" novalidate>
+      <label for="type">אני</label><select id="type"><option value="driver">נהג</option><option value="passenger">נוסע</option></select>
+      <div class="row"><div><label for="from">מאיפה</label><input id="from" list="cities" maxlength="30"></div>
+      <div><label for="to">לאן</label><input id="to" list="cities" maxlength="30"></div></div>
+      <div class="row"><div><label for="date">תאריך</label><input id="date" type="date" min="${day(0)}" value="${day(0)}"></div>
+      <div><label for="time">שעה</label><input id="time" type="time"></div></div>
+      <div class="row"><div><label for="price">מחיר לאדם (₪)</label><input id="price" type="number" inputmode="numeric" min="0" max="500"></div>
+      <div><label for="seats">מקומות / נוסעים</label><input id="seats" type="number" inputmode="numeric" min="1" max="8" value="1"></div></div>
+      <label for="note">הערות (לא חובה)</label><input id="note" maxlength="120">
+      <button class="btn full" type="submit">פרסם 🚀</button>
+    </form>`);
+  $('#form').onsubmit = e => { e.preventDefault(); publish(); };
+  mainButton('פרסם', publish);
+}
+
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  try { await task(); haptic('success'); }
+  catch (e) { haptic('error'); toast(e instanceof TypeError ? 'אין חיבור לשרת' : e.message); }
+  finally { busy = false; }
+}
+
+function publish() {
+  if (!formOpen) return;
+  const v = id => $('#' + id).value.trim();
+  const ride = {from: v('from'), to: v('to'), date: v('date'), time: v('time'), type: v('type'), note: v('note'),
+    price: v('price') === '' ? null : Number(v('price')), seats: Number(v('seats'))};
+  const error =
+    !ride.from || !ride.to ? 'מלא מאיפה ולאן' :
+    ride.from === ride.to ? 'המוצא והיעד זהים' :
+    !ride.date || !ride.time || !isFuture(ride) ? 'בחר תאריך ושעה עתידיים' :
+    !(Number.isInteger(ride.price) && ride.price >= 0 && ride.price <= 500) ? 'מחיר בין 0 ל-500' :
+    !(Number.isInteger(ride.seats) && ride.seats >= 1 && ride.seats <= 8) ? 'מקומות בין 1 ל-8' : '';
+  if (error) { haptic('error'); return toast(error); }
+  run(async () => {
+    await askWriteAccess();
+    const {notified} = await api('publish', {ride});
+    closeSheet(); await refresh(); setTab('mine');
+    toast(notified ? 'הנסיעה פורסמה ✨' : 'פורסם. כדי לקבל הודעות, לחצו Start בבוט');
+  });
+}
+
+function toggleJoin(id) {
+  if (needTelegram()) return;
+  const had = joined.includes(id);
+  run(async () => {
+    if (!had) await askWriteAccess();
+    const {notified} = await api(had ? 'leave' : 'join', {rideId: id});
+    await refresh();
+    if (openRide?.id === id) openDetails(id);
+    toast(had ? 'ההצטרפות בוטלה' : notified ? 'הצטרפת! נשלחה הודעה למפרסם ✅' : 'הצטרפת, אבל ההודעה לא נשלחה. צרו קשר ישירות');
+  });
+}
+
+let toastTimer;
+function toast(msg) {
+  $('#toast').textContent = msg; $('#toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 2600);
+}
+function setTab(name) {
+  tab = name;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  render(); scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'sheet') return closeSheet();
+  const tb = t.closest('.tab'); if (tb) return setTab(tb.dataset.tab);
+  const chip = t.closest('.chip');
+  if (chip) {
+    filter = chip.dataset.f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === chip));
+    return render();
+  }
+  const act = t.closest('[data-act]')?.dataset.act;
+  const cardEl = t.closest('.card');
+  if (act === 'close') return closeSheet();
+  if (act === 'contact') return contact();
+  if (act === 'toggle') return toggleJoin(openRide.id);
+  if (act === 'delete') {
+    const id = openRide.id;
+    const remove = ok => { if (ok) run(async () => { await api('delete', {rideId: id}); closeSheet(); await refresh(); toast('הנסיעה נמחקה'); }); };
+    return ver('6.2') ? tg.showConfirm('למחוק את הנסיעה?', remove) : remove(confirm('למחוק את הנסיעה?'));
+  }
+  if (cardEl) {
+    if (act === 'join') toggleJoin(cardEl.dataset.id);
+    openDetails(cardEl.dataset.id);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && e.target.matches('.card')) openDetails(e.target.dataset.id);
+});
+['qFrom','qTo','qDate'].forEach(id => $('#' + id).addEventListener('input', render));
+$('#fab').onclick = openForm;
+
+/* ---------- init ---------- */
+if (inTg) {
+  tg.ready(); tg.expand();
+  if (ver('6.1')) { tg.setHeaderColor('#0A0A0F'); tg.setBackgroundColor('#0A0A0F'); tg.BackButton.onClick(closeSheet); }
+}
+render(); idleButtons(); refresh();
+const autoRefresh = () => { if (!document.hidden && !busy && !$('#sheet').classList.contains('open')) refresh(); };
+document.addEventListener('visibilitychange', autoRefresh);
+setInterval(autoRefresh, 30000);
+})();
+</script>
+</body>
+</html>
