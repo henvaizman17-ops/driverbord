@@ -32,3 +32,66 @@ label{font-weight:700;font-size:14px;display:block;margin-top:12px;color:#e5e5e5
 .hidden{display:none}
 .driver{display:flex;gap:10px;align-items:center}
 .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight
+.avatar-red{border-color:#ff2e4d;box-shadow:0 0 12px rgba(255,46,77,.6)}
+.stars{color:#facc15;font-size:13px}
+.lock{color:#ff2ea6}
+</style>
+</head>
+<body>
+<header><div class="logo">⬢ Driverbord</div><div class="sub">NEON • לוח עבודות - רק הסדרן מפרסם</div></header>
+<div class="tabs">
+<button id="tabJobs" class="active" onclick="showTab('jobs')">הזמנות 📦</button>
+<button id="tabDrivers" onclick="showTab('drivers')">נהגים פעילים 🔒</button>
+</div>
+<div class="wrap">
+<div id="viewJobs">
+<div class="note">👀 <b>נהג רואה רק:</b> מאיפה, לאן, שעה, מחיר.<br>🔒 <b>טלפון לקוח מוסתר</b> עד שהסדרן מאשר. <span class="lock">• נהגים פעילים - רק סדרן רואה</span></div>
+<div class="card card-glow">
+<div style="display:flex;justify-content:space-between"><span class="badge badge-cyan">● חדש</span><span class="muted">היום 14:30 • 17.5 ק״מ</span></div>
+<div class="route" style="margin-top:10px">📍 פתח תקווה → תל אביב</div>
+<div class="muted">חיים עוזר 12 → דיזנגוף 100</div>
+<div style="text-align:center;margin:12px 0"><span class="price">185 ₪</span></div>
+<button class="btn btn-neon" onclick="requestJob(this)">אני רוצה את העבודה</button>
+<div class="muted" style="text-align:center;margin-top:8px">לחיצה שולחת בקשה לסדרן בבוט</div>
+</div>
+<div class="card card-pink">
+<div style="display:flex;justify-content:space-between"><span class="badge" style="background:rgba(255,46,166,.15);color:#ff2ea6;border:1px solid #ff2ea6">● ממתין לאישור</span><span class="muted">היום 16:00</span></div>
+<div class="route" style="margin-top:10px">רעננה → הרצליה</div>
+<div class="muted">אחוזה 50 → סוקולוב 10</div>
+<div style="text-align:center;margin:12px 0"><span class="price" style="color:#ff2ea6;text-shadow:0 0 16px #ff2ea6">120 ₪</span></div>
+<button class="btn btn-outline">ממתין לאישור הסדרן...</button>
+</div>
+<div class="card" style="border-color:#a855f7;box-shadow:0 0 18px rgba(168,85,247,.3)">
+<h3 style="margin:0">+ פרסום עבודה חדשה - סדרן בלבד</h3>
+<label>מאיפה?</label><input placeholder="פתח תקווה, חיים עוזר 12">
+<label>לאן?</label><input placeholder="תל אביב, דיזנגוף 100">
+<label>מתי?</label><input type="datetime-local">
+<label>מחיר ₪</label><input type="number" placeholder="185">
+<label>טלפון לקוח - מוסתר מהנהגים 🔒</label><input placeholder="05X-XXX-XXXX">
+<label>הערות</label><textarea rows="2" placeholder="נוסעים, מזוודות..."></textarea>
+<button class="btn btn-neon" style="margin-top:14px" onclick="alert('נשמר! העבודה עלתה ללוח. הטלפון מוסתר עד אישור.')">פרסם עבודה ללוח ✨</button>
+</div>
+</div>
+<div id="viewDrivers" class="hidden">
+<div class="note">🔒 <b>מסך זה - סדרן בלבד!</b> נהג לא רואה את המסך הזה. רק אתה רואה מי פעיל.</div>
+<div class="card" style="border-color:#22ff88;box-shadow:0 0 16px rgba(34,255,136,.3)"><div class="driver"><div class="avatar">ד</div><div><b>דני כהן</b><div class="muted">זמין • כעת בפתח תקווה</div><div class="stars">★ 4.9</div></div><span class="badge" style="margin-right:auto;background:rgba(34,255,136,.15);color:#22ff88;border:1px solid #22ff88">● פנוי</span></div></div>
+<div class="card" style="border-color:#ff2e4d;box-shadow:0 0 16px rgba(255,46,77,.3)"><div class="driver"><div class="avatar avatar-red">ש</div><div><b>שרה לוי</b><div class="muted">עסוק • כעת בתל אביב</div><div class="stars">★ 4.8</div></div><span class="badge" style="margin-right:auto;background:rgba(255,46,77,.15);color:#ff5a6e;border:1px solid #ff2e4d">● עסוק</span></div></div>
+<div class="card"><div class="driver"><div class="avatar">ע</div><div><b>עמית דוד</b><div class="muted">בנסיעה • ראשון לציון</div><div class="stars">★ 4.7</div></div><span class="badge badge-cyan" style="margin-right:auto">● בנסיעה</span></div></div>
+</div>
+</div>
+<script>
+function showTab(t){
+ document.getElementById('viewJobs').classList.toggle('hidden', t!=='jobs');
+ document.getElementById('viewDrivers').classList.toggle('hidden', t!=='drivers');
+ document.getElementById('tabJobs').classList.toggle('active', t==='jobs');
+ document.getElementById('tabDrivers').classList.toggle('active', t==='drivers');
+}
+function requestJob(btn){
+ btn.textContent='נשלח לסדרן ✅ ממתין לאישור';
+ btn.style.background='#16a34a';
+ alert('הבקשה נשלחה לסדרן בבוט.\nרק אחרי אישור תקבל טלפון לקוח.');
+}
+try{Telegram.WebApp.ready(); Telegram.WebApp.expand();}catch(e){}
+</script>
+</body>
+</html>
