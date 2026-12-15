@@ -7,72 +7,77 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#fff;min-height:100vh}
-  .header{background:#1e293b;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #334155}
-  .logo{font-size:20px;font-weight:900} .logo span{color:#facc15}
-  .badge{font-size:11px;padding:4px 10px;border-radius:20px;background:#dc2626;font-weight:700}
-  .badge.admin{background:#16a34a}
-  .tabs{display:flex;gap:8px;padding:12px;background:#1e293b}
-  .tab{flex:1;padding:12px;border-radius:12px;background:#334155;border:none;color:#cbd5e1;font-weight:700;cursor:pointer;font-size:14px}
-  .tab.active{background:#facc15;color:#000}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a1a;color:#fff;min-height:100vh;background-image:radial-gradient(circle at 20% 20%, #2a0a4a 0%, transparent 50%), radial-gradient(circle at 80% 80%, #0a2a4a 0%, transparent 50%)}
+  .header{background:rgba(10,10,26,.9);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #2a2a4a}
+  .logo{font-size:22px;font-weight:900;font-style:italic;letter-spacing:-.5px;color:#ff2e9a;text-shadow:0 0 15px #ff2e9a} .logo span{color:#00f0ff;text-shadow:0 0 15px #00f0ff}
+  .badge{font-size:11px;padding:5px 12px;border-radius:20px;background:#ff2e9a;font-weight:800;box-shadow:0 0 15px #ff2e9a}
+  .badge.admin{background:#00ff88;color:#000;box-shadow:0 0 15px #00ff88}
+  .tabs{display:flex;gap:8px;padding:12px;background:rgba(20,20,40,.8)}
+  .tab{flex:1;padding:13px;border-radius:14px;background:#1a1a2e;border:1px solid #2a2a4a;color:#a0a0c0;font-weight:800;cursor:pointer;font-size:14px}
+  .tab.active{background:#00f0ff;color:#000;border-color:#00f0ff;box-shadow:0 0 20px #00f0ff}
   .content{padding:16px;max-width:600px;margin:0 auto}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:12px}
-  .job-title{font-size:17px;font-weight:800;margin-bottom:6px}
-  .job-meta{color:#94a3b8;font-size:13px;line-height:1.6}
-  .price{color:#4ade80;font-weight:900;font-size:18px;margin-top:8px}
-  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
-  .btn-yellow{background:#facc15;color:#000}
-  .btn-green{background:#16a34a;color:#fff}
-  .btn-red{background:#dc2626;color:#fff}
-  .btn-gray{background:#334155;color:#fff}
-  input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px;margin-bottom:10px;outline:none}
-  label{font-size:13px;color:#94a3b8;display:block;margin-bottom:5px;font-weight:600}
-  .empty{text-align:center;padding:50px 20px;color:#64748b}
+  .card{background:rgba(15,15,35,.95);border:1px solid #00f0ff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 0 20px rgba(0,240,255,.25)}
+  .card.pink{border-color:#ff2e9a;box-shadow:0 0 20px rgba(255,46,154,.25)}
+  .job-title{font-size:18px;font-weight:900;margin-bottom:6px}
+  .job-meta{color:#a0a0c0;font-size:13px;line-height:1.7}
+  .price{color:#00f0ff;font-weight:900;font-size:28px;margin-top:8px;text-shadow:0 0 15px #00f0ff}
+  .price span{font-size:18px}
+  .btn{width:100%;padding:15px;border:none;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer;margin-top:10px}
+  .btn-cyan{background:#00f0ff;color:#000;box-shadow:0 0 20px #00f0ff}
+  .btn-green{background:#00ff88;color:#000;box-shadow:0 0 20px #00ff88}
+  .btn-pink{background:#ff2e9a;color:#fff;box-shadow:0 0 20px #ff2e9a}
+  .btn-gray{background:#2a2a4a;color:#fff}
+  input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #2a2a4a;background:#0a0a1a;color:#fff;font-size:15px;margin-bottom:10px;outline:none}
+  input:focus,select:focus{border-color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,.4)}
+  label{font-size:13px;color:#a0a0c0;display:block;margin-bottom:5px;font-weight:700}
+  .empty{text-align:center;padding:50px 20px;color:#666688}
   .empty-big{font-size:50px;margin-bottom:10px}
   .hidden{display:none!important}
-  .driver-card{border-right:4px solid #facc15}
-  .driver-card.pending{border-color:#f97316}
-  .small{font-size:12px;color:#94a3b8}
-  .phone{color:#facc15;font-weight:700;direction:ltr;display:inline-block}
-  .section-title{font-size:16px;font-weight:800;margin:20px 0 10px}
+  .driver-card{border-color:#00ff88;box-shadow:0 0 20px rgba(0,255,136,.25)}
+  .driver-card.pending{border-color:#ffaa00;box-shadow:0 0 20px rgba(255,170,0,.25)}
+  .small{font-size:12px;color:#a0a0c0}
+  .phone{color:#00f0ff;font-weight:800;direction:ltr;display:inline-block}
+  .section-title{font-size:16px;font-weight:900;margin:20px 0 10px;color:#ff2e9a;text-shadow:0 0 10px #ff2e9a}
+  .lock-box{background:#ff2e9a;padding:12px;border-radius:12px;font-size:13px;font-weight:800;text-align:center;box-shadow:0 0 20px #ff2e9a}
 </style>
 </head>
 <body>
-<div class="header"><div class="logo">DRIVER<span>BORD</span></div><div id="roleBadge" class="badge">נהג</div></div>
+<div class="header"><div class="logo">Driver<span>bord</span></div><div id="roleBadge" class="badge">נהג</div></div>
 <div class="tabs">
-  <button class="tab active" onclick="showTab('jobs',this)">📋 הזמנות</button>
-  <button id="driversTabBtn" class="tab hidden" onclick="showTab('drivers',this)">👥 נהגים - סדרן בלבד</button>
-  <button class="tab" onclick="showTab('join',this)">➕ הצטרפות</button>
+  <button class="tab active" onclick="showTab('jobs',this)">הזמנות</button>
+  <button id="driversTabBtn" class="tab hidden" onclick="showTab('drivers',this)">נהגים - סדרן בלבד</button>
+  <button class="tab" onclick="showTab('join',this)">הצטרפות</button>
 </div>
 <div class="content">
   <div id="tab-jobs">
+    <div class="small" style="text-align:center;margin-bottom:12px;color:#ff2e9a;font-weight:800">הזמנות פתוחות</div>
     <div id="jobsList"></div>
-    <div id="noJobs" class="empty"><div class="empty-big">🚕</div><div style="font-size:17px;font-weight:700;color:#fff">אין עבודות כרגע</div><div style="margin-top:6px">עבודות חדשות יופיעו כאן מיד כשהסדרן יפרסם</div></div>
-    <div id="publishBox" class="card hidden" style="border-color:#facc15">
-      <div style="font-weight:800;margin-bottom:10px">➕ פרסם עבודה חדשה (סדרן בלבד)</div>
-      <label>מאיפה</label><input id="pFrom" placeholder="לדוגמה: אשקלון - תחנה מרכזית">
-      <label>לאן</label><input id="pTo" placeholder="לדוגמה: תל אביב - נתב״ג">
+    <div id="noJobs" class="empty"><div class="empty-big">🚕</div><div style="font-size:17px;font-weight:800;color:#fff">אין עבודות כרגע</div><div style="margin-top:6px">עבודות חדשות יופיעו כאן מיד כשהסדרן יפרסם</div></div>
+    <div id="publishBox" class="card pink hidden">
+      <div style="font-weight:900;margin-bottom:10px;color:#ff2e9a">➕ פרסם עבודה חדשה (סדרן בלבד)</div>
+      <label>מאיפה</label><input id="pFrom" placeholder="אשקלון - תחנה מרכזית">
+      <label>לאן</label><input id="pTo" placeholder="תל אביב - נתב״ג">
       <label>תאריך ושעה</label><input id="pTime" type="datetime-local">
-      <label>מחיר ₪</label><input id="pPrice" type="number" placeholder="250">
+      <label>מחיר ₪</label><input id="pPrice" type="number" placeholder="185">
       <label>הערות</label><input id="pNote" placeholder="מזוודות, 4 נוסעים...">
-      <button class="btn btn-yellow" onclick="publishJob()">פרסם לכל הנהגים 📢</button>
+      <button class="btn btn-cyan" onclick="publishJob()">פרסם לכל הנהגים 📢</button>
     </div>
   </div>
   <div id="tab-drivers" class="hidden">
-    <div style="background:#dc2626;padding:12px;border-radius:12px;font-size:13px;font-weight:700;text-align:center">🔒 אזור חסוי - רק הסדרן רואה את זה. אף נהג לא יודע על קיום הרשימה.</div>
+    <div class="lock-box">🔒 אזור חסוי - רק הסדרן רואה את זה. אף נהג לא יודע על קיום הרשימה.</div>
     <div class="section-title">⏳ ממתינים לאישור (<span id="pendingCount">0</span>)</div><div id="pendingList"></div>
     <div class="section-title">✅ נהגים מאושרים (<span id="approvedCount">0</span>)</div><div id="driversList"></div>
   </div>
   <div id="tab-join" class="hidden">
     <div class="card">
-      <div style="font-weight:800;font-size:17px;margin-bottom:6px">הצטרפות כנהג חדש</div>
+      <div style="font-weight:900;font-size:17px;margin-bottom:6px">הצטרפות כנהג חדש</div>
       <div class="small" style="margin-bottom:14px">הפרטים נשלחים <b style="color:#fff">רק לסדרן</b>. אף נהג אחר לא רואה אותם, גם לא אחרי אישור.</div>
       <label>שם מלא</label><input id="jName" placeholder="ישראל ישראלי">
       <label>טלפון</label><input id="jPhone" type="tel" placeholder="050-0000000" dir="ltr">
       <label>מספר רכב / סוג רכב</label><input id="jCar" placeholder="123-45-678 - טויוטה קאמרי">
       <label>אזור עבודה</label><select id="jArea"><option>אשקלון</option><option>אשדוד</option><option>שדרות</option><option>נתיבות</option><option>באר שבע</option><option>מרכז</option><option>אחר</option></select>
       <button class="btn btn-green" onclick="registerDriver()">שלח בקשה לסדרן - חסוי 🔒</button>
-      <div id="joinDone" class="hidden" style="text-align:center;padding:20px;color:#4ade80;font-weight:700">✅ הבקשה נשלחה לסדרן בלבד.<br><span style="color:#94a3b8;font-weight:400;font-size:13px">אף אחד אחר לא רואה אותה. המתן לאישור.</span></div>
+      <div id="joinDone" class="hidden" style="text-align:center;padding:20px;color:#00ff88;font-weight:800">✅ הבקשה נשלחה לסדרן בלבד.<br><span style="color:#a0a0c0;font-weight:400;font-size:13px">אף אחד אחר לא רואה אותה. המתן לאישור.</span></div>
     </div>
   </div>
 </div>
@@ -100,8 +105,8 @@ function render(){
   const list = document.getElementById('jobsList');
   document.getElementById('noJobs').style.display = jobs.length ? 'none':'block';
   list.innerHTML = jobs.map((j,i)=>`
-    <div class="card"><div class="job-title">${j.from} ➜ ${j.to}</div><div class="job-meta">🕐 ${j.time}<br>📝 ${j.note||'ללא הערות'}</div><div class="price">₪${j.price}</div>
-    ${IS_DISPATCHER ? `<button class="btn btn-red" onclick="deleteJob(${i})">מחק עבודה</button>` : `<button class="btn btn-yellow" onclick="takeJob(${i})">אני לוקח את העבודה 🚕</button>`}</div>`).join('');
+    <div class="card"><div class="job-title">📍 ${j.from} ➜ ${j.to}</div><div class="job-meta">🕐 ${j.time}<br>📝 ${j.note||'ללא הערות'}</div><div class="price"><span>₪</span>${j.price}</div>
+    ${IS_DISPATCHER ? `<button class="btn btn-pink" onclick="deleteJob(${i})">מחק עבודה</button>` : `<button class="btn btn-cyan" onclick="takeJob(${i})">אני רוצה את העבודה</button>`}</div>`).join('');
   if(IS_DISPATCHER){
     const pending = drivers.filter(d=>d.status==='pending');
     const approved = drivers.filter(d=>d.status==='approved');
@@ -109,7 +114,7 @@ function render(){
     document.getElementById('approvedCount').textContent = approved.length;
     document.getElementById('pendingList').innerHTML = pending.length ? pending.map((d)=>{
       const realIdx = drivers.indexOf(d);
-      return `<div class="card driver-card pending"><b>${d.name}</b><br><span class="small">רכב:</span> ${d.car}<br><span class="small">אזור:</span> ${d.area}<br><span class="small">טלפון:</span> <span class="phone">${d.phone}</span><br><button class="btn btn-green" onclick="approveDriver(${realIdx})">✅ אשר נהג</button><button class="btn btn-red" onclick="rejectDriver(${realIdx})">❌ דחה</button></div>`
+      return `<div class="card driver-card pending"><b>${d.name}</b><br><span class="small">רכב:</span> ${d.car}<br><span class="small">אזור:</span> ${d.area}<br><span class="small">טלפון:</span> <span class="phone">${d.phone}</span><br><button class="btn btn-green" onclick="approveDriver(${realIdx})">✅ אשר נהג</button><button class="btn btn-pink" onclick="rejectDriver(${realIdx})">❌ דחה</button></div>`
     }).join('') : '<div class="small">אין ממתינים</div>';
     document.getElementById('driversList').innerHTML = approved.length ? approved.map((d)=>{
       const realIdx = drivers.indexOf(d);
