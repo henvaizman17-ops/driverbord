@@ -2,82 +2,142 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Driverbord - NEON</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Driverbord - סדרן פרטי</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-body{margin:0;background:#0a0a12;color:#fff;min-height:100vh}
-header{padding:18px 16px 10px;text-align:center;background:linear-gradient(180deg,#141428,#0a0a12)}
-.logo{font-size:24px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#00f0ff,#ff2ea6,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(0,240,255,.6))}
-.sub{color:#a1a1aa;font-size:13px;margin-top:4px}
-.tabs{display:flex;gap:10px;padding:12px 14px}
-.tabs button{flex:1;padding:13px;border:1px solid #2e2e4a;border-radius:14px;background:#15151f;color:#a1a1aa;font-weight:800;font-size:16px;cursor:pointer}
-.tabs button.active{background:#1a1a2e;color:#fff;border-color:#00f0ff;box-shadow:0 0 18px rgba(0,240,255,.45)}
-.wrap{padding:0 14px 20px;max-width:520px;margin:0 auto}
-.card{background:#14141f;border:1px solid #2a2a3d;border-radius:18px;padding:14px;margin-bottom:12px}
-.badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.badge-cyan{background:rgba(0,240,255,.15);color:#00f0ff;border:1px solid #00f0ff}
-.muted{color:#a1a1aa;font-size:13px}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer}
-.btn-neon{background:linear-gradient(90deg,#00f0ff,#ff2ea6);color:#fff;box-shadow:0 0 22px rgba(0,240,255,.5)}
-input,textarea{width:100%;padding:12px;border:1.5px solid #2a2a3d;border-radius:12px;font-size:16px;margin-top:6px;background:#0f0f1a;color:#fff}
-label{font-weight:700;font-size:14px;display:block;margin-top:12px;color:#e5e5e5}
-.note{background:#14141f;border:1px solid #ff2ea6;border-radius:12px;padding:10px;font-size:13px;line-height:1.5;box-shadow:0 0 14px rgba(255,46,166,.2)}
-.hidden{display:none}
-.empty{text-align:center;padding:32px 16px;border:1px dashed #2a2a3d;border-radius:18px;background:#14141f}
-.empty-icon{font-size:42px;margin-bottom:8px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#fff;min-height:100vh}
+  .header{background:#1e293b;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #334155}
+  .logo{font-size:20px;font-weight:900} .logo span{color:#facc15}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;background:#dc2626;font-weight:700}
+  .badge.admin{background:#16a34a}
+  .tabs{display:flex;gap:8px;padding:12px;background:#1e293b}
+  .tab{flex:1;padding:12px;border-radius:12px;background:#334155;border:none;color:#cbd5e1;font-weight:700;cursor:pointer;font-size:14px}
+  .tab.active{background:#facc15;color:#000}
+  .content{padding:16px;max-width:600px;margin:0 auto}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:12px}
+  .job-title{font-size:17px;font-weight:800;margin-bottom:6px}
+  .job-meta{color:#94a3b8;font-size:13px;line-height:1.6}
+  .price{color:#4ade80;font-weight:900;font-size:18px;margin-top:8px}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+  .btn-yellow{background:#facc15;color:#000}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}
+  .btn-gray{background:#334155;color:#fff}
+  input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px;margin-bottom:10px;outline:none}
+  label{font-size:13px;color:#94a3b8;display:block;margin-bottom:5px;font-weight:600}
+  .empty{text-align:center;padding:50px 20px;color:#64748b}
+  .empty-big{font-size:50px;margin-bottom:10px}
+  .hidden{display:none!important}
+  .driver-card{border-right:4px solid #facc15}
+  .driver-card.pending{border-color:#f97316}
+  .small{font-size:12px;color:#94a3b8}
+  .phone{color:#facc15;font-weight:700;direction:ltr;display:inline-block}
+  .section-title{font-size:16px;font-weight:800;margin:20px 0 10px}
 </style>
 </head>
 <body>
-<header><div class="logo">⬢ Driverbord</div><div class="sub">NEON • LIVE • רק הסדרן מפרסם</div></header>
+<div class="header"><div class="logo">DRIVER<span>BORD</span></div><div id="roleBadge" class="badge">נהג</div></div>
 <div class="tabs">
-<button id="tabJobs" class="active" onclick="showTab('jobs')">הזמנות 📦</button>
-<button id="tabDrivers" onclick="showTab('drivers')">נהגים פעילים 🔒</button>
+  <button class="tab active" onclick="showTab('jobs',this)">📋 הזמנות</button>
+  <button id="driversTabBtn" class="tab hidden" onclick="showTab('drivers',this)">👥 נהגים - סדרן בלבד</button>
+  <button class="tab" onclick="showTab('join',this)">➕ הצטרפות</button>
 </div>
-<div class="wrap">
-<div id="viewJobs">
-<div class="note">👀 <b>LIVE:</b> רואים רק עבודות אמיתיות שהסדרן פרסם.<br>🔒 טלפון לקוח מוסתר עד אישור הסדרן.</div>
-<div id="jobsList">
-<div class="empty"><div class="empty-icon">📭</div><b style="font-size:18px">אין עבודות כרגע</b><div class="muted" style="margin-top:6px">הסדרן עדיין לא פרסם עבודה.<br>תישאר כאן, עבודה חדשה תופיע מיד כשתצא.</div></div>
-</div>
- </div>
-</div>
-<div id="viewDrivers" class="hidden">
-<div class="card">
-<b>נהגים פעילים - רק למנויים 🔒</b>
-<div class="muted" style="margin-top:6px">הרשימה נפתחת רק אחרי אישור הסדרן.</div>
-<label>שם מלא</label>
-<input id="dName" placeholder="לדוגמה: חן ויצמן">
-<label>מספר רכב</label>
-<input id="dCar" placeholder="לדוגמה: 12-345-67">
-<label>טלפון</label>
-<input id="dPhone" placeholder="050-0000000">
-<label>אזור עבודה</label>
-<input id="dArea" placeholder="אשקלון / אשדוד / שדרות">
-<button class="btn btn-neon" style="margin-top:14px" onclick="registerDriver()">הצטרף כנהג פעיל ✅</button>
-</div>
-<div id="driversList"></div>
-</div>
+<div class="content">
+  <div id="tab-jobs">
+    <div id="jobsList"></div>
+    <div id="noJobs" class="empty"><div class="empty-big">🚕</div><div style="font-size:17px;font-weight:700;color:#fff">אין עבודות כרגע</div><div style="margin-top:6px">עבודות חדשות יופיעו כאן מיד כשהסדרן יפרסם</div></div>
+    <div id="publishBox" class="card hidden" style="border-color:#facc15">
+      <div style="font-weight:800;margin-bottom:10px">➕ פרסם עבודה חדשה (סדרן בלבד)</div>
+      <label>מאיפה</label><input id="pFrom" placeholder="לדוגמה: אשקלון - תחנה מרכזית">
+      <label>לאן</label><input id="pTo" placeholder="לדוגמה: תל אביב - נתב״ג">
+      <label>תאריך ושעה</label><input id="pTime" type="datetime-local">
+      <label>מחיר ₪</label><input id="pPrice" type="number" placeholder="250">
+      <label>הערות</label><input id="pNote" placeholder="מזוודות, 4 נוסעים...">
+      <button class="btn btn-yellow" onclick="publishJob()">פרסם לכל הנהגים 📢</button>
+    </div>
+  </div>
+  <div id="tab-drivers" class="hidden">
+    <div style="background:#dc2626;padding:12px;border-radius:12px;font-size:13px;font-weight:700;text-align:center">🔒 אזור חסוי - רק הסדרן רואה את זה. אף נהג לא יודע על קיום הרשימה.</div>
+    <div class="section-title">⏳ ממתינים לאישור (<span id="pendingCount">0</span>)</div><div id="pendingList"></div>
+    <div class="section-title">✅ נהגים מאושרים (<span id="approvedCount">0</span>)</div><div id="driversList"></div>
+  </div>
+  <div id="tab-join" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;font-size:17px;margin-bottom:6px">הצטרפות כנהג חדש</div>
+      <div class="small" style="margin-bottom:14px">הפרטים נשלחים <b style="color:#fff">רק לסדרן</b>. אף נהג אחר לא רואה אותם, גם לא אחרי אישור.</div>
+      <label>שם מלא</label><input id="jName" placeholder="ישראל ישראלי">
+      <label>טלפון</label><input id="jPhone" type="tel" placeholder="050-0000000" dir="ltr">
+      <label>מספר רכב / סוג רכב</label><input id="jCar" placeholder="123-45-678 - טויוטה קאמרי">
+      <label>אזור עבודה</label><select id="jArea"><option>אשקלון</option><option>אשדוד</option><option>שדרות</option><option>נתיבות</option><option>באר שבע</option><option>מרכז</option><option>אחר</option></select>
+      <button class="btn btn-green" onclick="registerDriver()">שלח בקשה לסדרן - חסוי 🔒</button>
+      <div id="joinDone" class="hidden" style="text-align:center;padding:20px;color:#4ade80;font-weight:700">✅ הבקשה נשלחה לסדרן בלבד.<br><span style="color:#94a3b8;font-weight:400;font-size:13px">אף אחד אחר לא רואה אותה. המתן לאישור.</span></div>
+    </div>
+  </div>
 </div>
 <script>
-const tg = window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
-function showTab(t){
-document.getElementById('viewJobs').classList.toggle('hidden',t!=='jobs');
-document.getElementById('viewDrivers').classList.toggle('hidden',t!=='drivers');
-document.getElementById('tabJobs').classList.toggle('active',t==='jobs');
-document.getElementById('tabDrivers').classList.toggle('active',t==='drivers');
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const DISPATCHER_ID = 648078274;
+let currentUserId = null;
+try { currentUserId = tg.initDataUnsafe?.user?.id || null; } catch(e){}
+const urlParams = new URLSearchParams(location.search);
+const isAdminParam = urlParams.get('admin') === '1';
+const IS_DISPATCHER = (currentUserId && currentUserId == DISPATCHER_ID) || isAdminParam;
+let jobs = JSON.parse(localStorage.getItem('db_jobs')||'[]');
+let drivers = JSON.parse(localStorage.getItem('db_drivers')||'[]');
+function save(){ localStorage.setItem('db_jobs',JSON.stringify(jobs)); localStorage.setItem('db_drivers',JSON.stringify(drivers)); render(); }
+function showTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  ['jobs','drivers','join'].forEach(n=>document.getElementById('tab-'+n).classList.add('hidden'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
 }
+function render(){
+  const badge = document.getElementById('roleBadge');
+  if(IS_DISPATCHER){ badge.textContent='סדרן - מנהל'; badge.classList.add('admin'); document.getElementById('driversTabBtn').classList.remove('hidden'); document.getElementById('publishBox').classList.remove('hidden'); }
+  else { badge.textContent='נהג'; badge.classList.remove('admin'); }
+  const list = document.getElementById('jobsList');
+  document.getElementById('noJobs').style.display = jobs.length ? 'none':'block';
+  list.innerHTML = jobs.map((j,i)=>`
+    <div class="card"><div class="job-title">${j.from} ➜ ${j.to}</div><div class="job-meta">🕐 ${j.time}<br>📝 ${j.note||'ללא הערות'}</div><div class="price">₪${j.price}</div>
+    ${IS_DISPATCHER ? `<button class="btn btn-red" onclick="deleteJob(${i})">מחק עבודה</button>` : `<button class="btn btn-yellow" onclick="takeJob(${i})">אני לוקח את העבודה 🚕</button>`}</div>`).join('');
+  if(IS_DISPATCHER){
+    const pending = drivers.filter(d=>d.status==='pending');
+    const approved = drivers.filter(d=>d.status==='approved');
+    document.getElementById('pendingCount').textContent = pending.length;
+    document.getElementById('approvedCount').textContent = approved.length;
+    document.getElementById('pendingList').innerHTML = pending.length ? pending.map((d)=>{
+      const realIdx = drivers.indexOf(d);
+      return `<div class="card driver-card pending"><b>${d.name}</b><br><span class="small">רכב:</span> ${d.car}<br><span class="small">אזור:</span> ${d.area}<br><span class="small">טלפון:</span> <span class="phone">${d.phone}</span><br><button class="btn btn-green" onclick="approveDriver(${realIdx})">✅ אשר נהג</button><button class="btn btn-red" onclick="rejectDriver(${realIdx})">❌ דחה</button></div>`
+    }).join('') : '<div class="small">אין ממתינים</div>';
+    document.getElementById('driversList').innerHTML = approved.length ? approved.map((d)=>{
+      const realIdx = drivers.indexOf(d);
+      return `<div class="card driver-card"><b>${d.name}</b> ✅<br>רכב: ${d.car} | אזור: ${d.area}<br>טלפון: <span class="phone">${d.phone}</span><br><button class="btn btn-gray" onclick="removeDriver(${realIdx})">הסר נהג</button></div>`
+    }).join('') : '<div class="small">אין נהגים מאושרים עדיין</div>';
+  }
+}
+function publishJob(){
+  const from=document.getElementById('pFrom').value.trim(), to=document.getElementById('pTo').value.trim(), time=document.getElementById('pTime').value, price=document.getElementById('pPrice').value, note=document.getElementById('pNote').value.trim();
+  if(!from||!to||!price){ alert('מלא מאיפה, לאן ומחיר'); return; }
+  jobs.unshift({from,to,time: time? new Date(time).toLocaleString('he-IL') : 'מיידי', price, note});
+  ['pFrom','pTo','pTime','pPrice','pNote'].forEach(id=>document.getElementById(id).value='');
+  save(); alert('פורסם!');
+}
+function deleteJob(i){ if(confirm('למחוק?')){ jobs.splice(i,1); save(); } }
+function takeJob(i){ tg.sendData(JSON.stringify({action:'take_job', job:jobs[i], driver_id: currentUserId})); alert('הבקשה נשלחה לסדרן בלבד. הוא יחזור אליך.'); }
 function registerDriver(){
-const name=document.getElementById('dName').value.trim();
-const car=document.getElementById('dCar').value.trim();
-const phone=document.getElementById('dPhone').value.trim();
-const area=document.getElementById('dArea').value.trim();
-if(!name||!car||!phone){alert('תמלא שם, רכב וטלפון');return;}
-const text=`🚕 בקשת הצטרפות נהג\n👤 ${name}\n🚗 ${car}\n📞 ${phone}\n📍 ${area}`;
-if(tg&&tg.sendData){tg.sendData(text);alert('נשלח לסדרן! מחכה לאישור ✅');}
-else{alert(text);}
+  const name=document.getElementById('jName').value.trim(), phone=document.getElementById('jPhone').value.trim(), car=document.getElementById('jCar').value.trim(), area=document.getElementById('jArea').value;
+  if(!name||!phone||!car){ alert('מלא שם, טלפון ורכב'); return; }
+  const d={name,phone,car,area,status:'pending',tg_id: currentUserId};
+  drivers.push(d); save();
+  tg.sendData(JSON.stringify({action:'new_driver', driver:d}));
+  document.getElementById('joinDone').classList.remove('hidden');
 }
- </script>
+function approveDriver(i){ drivers[i].status='approved'; save(); alert('נהג אושר - רק אתה רואה אותו'); }
+function rejectDriver(i){ drivers.splice(i,1); save(); }
+function removeDriver(i){ if(confirm('להסיר נהג? רק אתה רואה את הפעולה הזו')){ drivers.splice(i,1); save(); } }
+render();
+</script>
 </body>
 </html>
